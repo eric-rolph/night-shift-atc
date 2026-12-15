@@ -1,0 +1,8 @@
+{
+  "name": "night-shift-atc",
+  "scripts": {
+    "test": "node --test"
+  },
+  "type": "module",
+  "private": true
+}

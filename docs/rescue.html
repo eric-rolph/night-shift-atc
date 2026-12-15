@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a1820" />
+    <meta
+      name="description"
+      content="A storm, twelve flights, and one amber screen. Draw routes and rewind time on the rescue watch."
+    />
+    <title>Storm Rescue — Night Shift ATC</title>
+    <link rel="icon" href="./art/star.svg" />
+    <link rel="preload" href="./art/night.webp" as="image" />
+    <link rel="preload" href="./fonts/anton.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./desk.js"></script>
+  </head>
+  <body>
+    <main>
+      <section id="title" aria-label="Night Shift main menu">
+        <div class="picture" aria-hidden="true">
+          <div class="lightning"></div>
+          <canvas id="rain"></canvas>
+        </div>
+        <header class="mast">
+          <a
+            class="insignia"
+            href="./"
+            style="text-decoration: none; color: inherit"
+            aria-label="Return to Night Shift ATC"
+            ><i data-icon="star"></i>ATC <span>Main menu</span></a
+          >
+          <div class="switches">
+            <button data-action="sound" aria-label="Mute audio" title="Mute audio (M)"></button>
+            <button data-action="fullscreen" aria-label="Full screen" title="Full screen (F)">
+              <i data-icon="expand"></i>
+            </button>
+          </div>
+        </header>
+        <div class="hero">
+          <h1>Storm<br />Rescue</h1>
+          <nav aria-label="Game">
+            <button class="primary" data-action="start">
+              <i data-icon="play"></i><span>Start shift</span><i data-icon="arrow"></i>
+            </button>
+            <button data-action="shifts"><i data-icon="layers"></i>Shift select</button>
+            <button data-action="daily"><i data-icon="calendar"></i>Daily challenge</button>
+            <button data-action="guide"><i data-icon="manual"></i>How to play</button>
+          </nav>
+        </div>
+        <footer><span class="wave"></span>Boston Center <b>/</b> 1963</footer>
+      </section>
+
+      <section id="desk" hidden aria-label="Air traffic console">
+        <header class="toolbar">
+          <div class="insignia"><i data-icon="star"></i>Rescue</div>
+          <div class="watch"><label id="watchNo"></label><strong id="watchName"></strong></div>
+          <div class="readout"><label>Safe</label><strong id="count"></strong></div>
+          <div class="readout" id="homeGoal"><label>Requested</label><strong id="homeCount"></strong></div>
+          <div class="readout points"><label>Score</label><strong id="score">000000</strong></div>
+          <div class="switches">
+            <button data-action="sound" aria-label="Mute audio" title="Mute audio (M)"></button>
+            <button data-action="guide" title="How to play (?)" aria-label="How to play">
+              <i data-icon="help"></i>
+            </button>
+            <button data-action="pause" title="Pause (Space)" aria-label="Pause">
+              <i data-icon="pause"></i>
+            </button>
+          </div>
+        </header>
+        <div class="machine">
+          <div class="glass">
+            <div class="scope">
+              <canvas
+                id="map"
+                width="1000"
+                height="700"
+                aria-label="Airspace map. Select flights with the flight list or number keys. Choose a destination with its button or letter."
+              ></canvas>
+              <div class="texture"></div>
+              <div class="scopeHeader">
+                <span><i class="led"></i>RESCUE &nbsp; BOSTON</span><time id="clock"></time>
+              </div>
+              <div class="scopeFooter"><span id="status"></span><span id="next"></span></div>
+              <div id="feedback" role="status" hidden></div>
+              <button data-action="undo" id="undo" hidden>Undo turn</button>
+            </div>
+          </div>
+          <aside>
+            <div class="board">
+              <div class="plate"><span>Flight strips</span><span id="total"></span></div>
+              <div id="flights" aria-label="Active flights"></div>
+              <div id="incoming"></div>
+              <div class="dispatch">
+                <p id="prompt"></p>
+                <div id="airports" aria-label="Route selected flight to"></div>
+              </div>
+            </div>
+            <div class="comms">
+              <div class="plate">
+                <span><i data-icon="headset"></i>Radio</span><span class="wave"></span>
+              </div>
+              <div id="radio" aria-live="polite"></div>
+            </div>
+          </aside>
+          <div class="controls">
+            <button data-action="rewind" title="Rewind up to 8 seconds (R)">
+              <i data-icon="back"></i>Rewind <span id="tapes"></span>
+            </button>
+            <div class="info" id="advice"></div>
+            <button data-action="speed" title="Toggle fast forward (X)">
+              <i data-icon="fast"></i><span id="rate">1×</span>
+            </button>
+          </div>
+        </div>
+      </section>
+      <dialog id="panel" aria-labelledby="panelTitle"></dialog>
+      <noscript>This game needs JavaScript to run.</noscript>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,24 @@
+Night Shift radio
+
+Original fictional check-ins, readbacks and incident calls. These short
+performances paraphrase the flight strips and the written radio log.
+
+The voices were synthesized locally with Kokoro-82M v1.0 (Apache 2.0)
+through kokoro-onnx 0.6.1. The four voices blend stock presets from the
+model. The game distributes only rendered audio. The pilot calls include
+no captured flight communications, voice cloning or archival recordings.
+
+Model and training credits
+https://huggingface.co/hexgrad/Kokoro-82M
+https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md
+https://github.com/thewh1teagle/kokoro-onnx
+
+Performance presets in cue order
+  am_michael / am_fenrir
+  af_sarah / af_heart
+  am_fenrir / am_onyx
+  bm_george / bm_daniel
+
+Original processing includes gain control, bandwidth limiting, speaker
+resonance, saturation, carrier noise and a mechanical relay. Encoded
+as one 24 kHz mono MP3. Cue boundaries are in voices.js.

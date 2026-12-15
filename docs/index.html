@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#07141d" />
+    <meta
+      name="description"
+      content="Boston Center, 1963. Draw routes, work the radio and bring the last flight home in a period air traffic control game."
+    />
+    <title>Night Shift ATC — Boston Center, 1963</title>
+    <link rel="icon" href="./art/star.svg" />
+    <link rel="preload" href="./art/night.webp" as="image" />
+    <link rel="preload" href="./fonts/anton.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./station.css" />
+    <script type="module" src="./controller.js"></script>
+  </head>
+  <body>
+    <main>
+      <section id="title" aria-label="Night Shift">
+        <div class="picture" aria-hidden="true">
+          <div class="lightning"></div>
+          <canvas id="rain"></canvas>
+        </div>
+        <header class="mast">
+          <div class="insignia"><i data-icon="star"></i>ATC <span>Air Traffic Control</span></div>
+          <div class="switches">
+            <button data-act="sound" aria-label="Sound"></button>
+            <button data-act="guide" aria-label="Field manual" title="Field manual (?)">
+              <i data-icon="manual"></i>
+            </button>
+            <button data-act="full" aria-label="Full screen" title="Full screen (F)">
+              <i data-icon="expand"></i>
+            </button>
+          </div>
+        </header>
+        <div class="hero">
+          <h1>Night<br />Shift</h1>
+          <nav aria-label="Game modes">
+            <button class="primary" data-act="start">
+              <i data-icon="play"></i><span id="startLabel">Start watch</span><i data-icon="arrow"></i>
+            </button>
+            <button data-act="roster"><i data-icon="layers"></i>Duty roster</button>
+            <button data-act="custom"><i data-icon="calendar"></i>Free play &amp; daily</button>
+            <button data-act="rescue"><i data-icon="headset"></i>Storm rescue</button>
+          </nav>
+        </div>
+        <footer><span class="wave"></span>Boston Center <b>/</b> December 1963</footer>
+      </section>
+      <section id="desk" hidden aria-label="Boston air traffic console">
+        <header class="toolbar">
+          <div class="insignia"><i data-icon="star"></i>ATC</div>
+          <div class="watch"><label id="watchNo"></label><strong id="watchName"></strong></div>
+          <div class="readout"><label>Handled</label><strong id="count"></strong></div>
+          <div class="readout streak"><label id="chainLabel">Streak</label><strong id="chain"></strong></div>
+          <div class="readout points"><label>Score</label><strong id="score"></strong></div>
+          <div class="switches">
+            <button data-act="sound" aria-label="Sound"></button>
+            <button data-act="guide" title="Field manual (?)" aria-label="Field manual">
+              <i data-icon="help"></i>
+            </button>
+            <button data-act="pause" title="Pause (Space)" aria-label="Pause">
+              <i data-icon="pause"></i>
+            </button>
+          </div>
+        </header>
+        <div id="console">
+          <div class="glass">
+            <div class="scope">
+              <canvas
+                id="map"
+                width="1000"
+                height="700"
+                aria-label="Boston airspace. Tap a flight, add turns and tap its destination. The flight strips and command keys also support keyboard control."
+              ></canvas>
+              <div class="texture"></div>
+              <div class="scopeHeader">
+                <span><i class="led"></i> BOS &nbsp; CENTER</span><time id="clock"></time>
+              </div>
+              <div class="scopeFooter"><span id="status"></span><span id="next"></span></div>
+              <div id="feedback" role="status" hidden></div>
+              <button data-act="undo" id="undo" hidden>Undo turn</button>
+            </div>
+          </div>
+          <section class="striprack" aria-label="Flight progress strips">
+            <div class="plate"><span>Flight strips</span><span id="total"></span></div>
+            <div id="rack"></div>
+            <div id="slots" aria-hidden="true"></div>
+            <button id="forecast" data-act="board" title="View field status and inbound schedule"></button>
+          </section>
+          <section id="transmit" aria-label="Clearances">
+            <div class="plate"><span id="callsign"></span><span id="model"></span></div>
+            <div class="keys">
+              <div class="scale"><label>Altitude · ft</label><span id="need"></span></div>
+              <div class="group" id="alt" role="group" aria-label="Assign altitude"></div>
+              <div class="scale"><label>Airspeed · kt</label><span id="timing"></span></div>
+              <div class="group" id="pace" role="group" aria-label="Assign speed"></div>
+              <p id="hint" role="status"></p>
+              <div class="group" id="command">
+                <button data-act="hold" id="hold">Hold</button>
+                <button data-act="send" id="send" class="primary"></button>
+              </div>
+            </div>
+          </section>
+          <section class="air">
+            <button
+              id="tune"
+              data-act="tune"
+              aria-label="Radio log and voice settings"
+              title="Radio log and voice settings"
+            >
+              <i class="face" id="portrait"></i>
+              <span><strong id="source"></strong><span id="msg" aria-live="polite"></span></span>
+            </button>
+            <button data-act="rewind" class="secondary" id="tape" title="Rewind eight seconds (R)">
+              <i data-icon="back"></i><span>Rewind</span> <b id="tapes"></b>
+            </button>
+            <button data-act="time" class="secondary" title="Change simulation speed (X)">
+              <i data-icon="fast"></i><span id="rate"></span>
+            </button>
+          </section>
+        </div>
+      </section>
+      <dialog id="panel" aria-labelledby="panelTitle"></dialog>
+      <noscript>Night Shift needs JavaScript to run.</noscript>
+    </main>
+  </body>
+</html>
