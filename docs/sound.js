@@ -1,3 +1,5 @@
+import { Foley } from './foley.js'
+
 // Two halves of one night watch. The second pass answers the first a little higher.
 // Each row holds the bass, three sustained voices and a four-note bell phrase.
 const SCORE = [
@@ -50,6 +52,7 @@ export class Sound {
         for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
         this.sync()
       }
+      if (this.enabled) this.foley ??= new Foley(this.ctx, this.master)
       if (this.ctx.state !== 'running') this.ctx.resume().catch(() => {})
     } catch {
       this.unavailable = true
@@ -65,6 +68,8 @@ export class Sound {
     this.danger = Math.min(1, Math.max(0, Number(danger) || 0))
     if (!this.ctx) return
     const now = this.ctx.currentTime
+    if (!enabled) this.foley?.stop()
+    else if (changed) this.foley ??= new Foley(this.ctx, this.master)
     if (changed) this.master.gain.setTargetAtTime(enabled ? 1 : 0, now, 0.008)
     if (enabled && playing) {
       if (this.timer == null) {
@@ -160,6 +165,9 @@ export class Sound {
     this.last ??= new Map()
     if (t - this.last.get(name) < (name === 'warning' ? 1.2 : 0.055)) return
     this.last.set(name, t)
+    // Keep the pitched information and all warnings. Replace part of the
+    // synthesized switch and squelch noise only when a take actually starts.
+    const layer = this.foley?.play(name, this.danger > .55 ? .65 : 1)
     const ping = (freq, amp, length, delay = 0, end = freq, wave = 'sine') =>
       this.tone(t + delay, freq, amp, length, 0.006, wave, false, 0, end)
     const chord = (notes, spacing, length) =>
@@ -168,12 +176,12 @@ export class Sound {
       })
     switch (name) {
       case 'click':
-        this.noise(t, 2800, 0.17, 0.033)
+        this.noise(t, 2800, layer ? 0.075 : 0.17, 0.033)
         ping(370, 0.095, 0.068, 0, 140, 'triangle')
         this.noise(t + 0.042, 1250, 0.1, 0.045)
         break
       case 'select':
-        this.noise(t, 1950, 0.11, 0.035)
+        this.noise(t, 1950, layer ? 0.055 : 0.11, 0.035)
         ping(880, 0.058, 0.18, 0, 900)
         break
       case 'route':
@@ -195,8 +203,8 @@ export class Sound {
         this.noise(t + 0.17, 900, 0.14, 0.4)
         break
       case 'radio':
-        this.noise(t, 1950, 0.15, 0.175)
-        this.noise(t + 0.047, 860, 0.12, 0.26)
+        this.noise(t, 1950, layer ? 0.065 : 0.15, 0.175)
+        this.noise(t + 0.047, 860, layer ? 0.07 : 0.12, 0.26)
         ping(1190, 0.025, 0.1, 0.025, 880)
         break
       case 'spawn':
