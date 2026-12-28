@@ -79,11 +79,17 @@ function interval(id, phrase) {
 
 export class RadioVoice {
   alternate = new Set()
+  alerts = []
+  retryAt = 0
+
+  constructor(mix) {
+    this.mix = mix
+  }
 
   // Called only from a player gesture with spoken radio enabled. No request
   // or audio device is opened by importing this module.
   unlock() {
-    if (this.failed) return
+    if (this.failed || performance.now() < this.retryAt) return
     try {
       if (!this.ctx) {
         const Audio = globalThis.AudioContext || globalThis.webkitAudioContext
@@ -93,8 +99,8 @@ export class RadioVoice {
         } catch {
           this.ctx = new Audio()
         }
-        this.load()
       }
+      if (!this.buffer && !this.loading) this.load()
       if (this.ctx.state !== 'running')
         this.ctx
           .resume()
@@ -106,6 +112,7 @@ export class RadioVoice {
   }
 
   async load() {
+    this.loading = true
     try {
       const response = await fetch(new URL('./voices/radio.mp3', import.meta.url))
       if (!response.ok) throw new Error('Radio recording unavailable')
@@ -113,33 +120,44 @@ export class RadioVoice {
       this.playNext()
     } catch {
       // Text calls and ordinary game audio remain available if the clip is absent.
-      this.failed = true
+      this.retryAt = performance.now() + 10000
       this.stop()
+    } finally {
+      this.loading = false
     }
   }
 
   speak(id, phrase) {
-    if (!this.ctx || this.failed || !Object.hasOwn(cues, phrase) || document.hidden) return
+    if (!this.ctx || this.failed || (!this.buffer && !this.loading) || !Object.hasOwn(cues, phrase) || document.hidden) return
     id = String(id)
     if (this.playing?.id === id && this.playing.phrase === phrase) return
     const now = performance.now()
     const urgent = ['missed', 'traffic', 'weather', 'fuel'].includes(phrase)
-    // At most one caller waiting. A routine readback must not bury an
-    // incoming call, and a fresh warning can cut through routine chatter.
-    if (this.pending && this.pending.until > now) {
-      if (this.pending.urgent && !urgent) return
-      if (phrase === 'roger' && this.pending.phrase !== 'roger') return
+    // Allow two urgent calls to wait behind one on air. Bound the age of
+    // the backlog even if decoding or the audio clock stalls.
+    this.alerts = this.alerts.filter((call) => call.until > now)
+    if (urgent) {
+      if (this.playing && !this.playing.urgent) this.stop()
+      this.pending = null
+      if (this.alerts.some((call) => call.id === id && call.phrase === phrase)) return
+      if (this.alerts.length >= 2) return
+      this.alerts.push({ id, phrase, urgent, until: now + 4200 })
+    } else {
+      if (this.alerts.length) return
+      if (phrase === 'roger' && this.pending?.until > now && this.pending.phrase !== 'roger') return
+      this.pending = { id, phrase, urgent, until: now + (phrase === 'roger' ? 1400 : 2600) }
     }
-    if (urgent && this.playing && !this.playing.urgent) this.stop()
-    this.pending = { id, phrase, urgent, until: now + (phrase === 'roger' ? 1400 : 2600) }
     this.playNext()
   }
 
   playNext() {
-    if (this.playing || !this.pending || !this.buffer || this.ctx.state !== 'running') return
-    const call = this.pending
+    if (this.playing || !this.buffer || this.ctx.state !== 'running') return
+    if (document.hidden) return this.stop()
+    const now = performance.now()
+    while (this.alerts.length && this.alerts[0].until <= now) this.alerts.shift()
+    const call = this.alerts.shift() ?? this.pending
     this.pending = null
-    if (performance.now() > call.until || document.hidden) return
+    if (!call || now >= call.until) return
     let { id, phrase } = call
     if (phrase === 'roger') {
       if (this.alternate.delete(id)) phrase = 'readback'
@@ -154,17 +172,23 @@ export class RadioVoice {
     level.connect(this.ctx.destination)
     this.playing = { ...call, source, level }
     source.onended = () => {
+      if (this.playing?.source !== source) return
       this.playing = null
       this.playNext()
+      if (!this.playing) this.mix?.setSpeech(false)
     }
-    source.start(0, start, end - start)
+    // A short lead lets the music recede before the first consonant.
+    source.start(this.ctx.currentTime + 0.025, start, end - start)
+    this.mix?.setSpeech(true)
   }
 
   stop() {
+    this.alerts.length = 0
     this.pending = null
     if (!this.playing) return
     const { source, level } = this.playing
     this.playing = null
+    this.mix?.setSpeech(false)
     source.onended = null
     const now = this.ctx.currentTime
     level.gain.setTargetAtTime(0, now, 0.003)

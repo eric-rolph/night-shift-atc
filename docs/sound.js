@@ -61,6 +61,13 @@ export class Sound {
     }
   }
 
+  setSpeech(active) {
+    if (this.speech === active) return
+    this.speech = active
+    if (this.timer != null)
+      this.bed.gain.setTargetAtTime(active ? 0.16 : 0.68, this.ctx.currentTime, active ? 0.016 : 0.38)
+  }
+
   sync({ enabled = this.enabled, playing = this.playing, danger = this.danger } = {}) {
     const changed = this.enabled !== enabled
     this.enabled = enabled
@@ -76,7 +83,7 @@ export class Sound {
         // Resume at the next chord instead of repeating the intro after each hold.
         this.beat = Math.ceil(this.beat / 8) * 8
         this.nextBeat = now + 0.05
-        this.bed.gain.setTargetAtTime(0.68, now, 0.12)
+        this.bed.gain.setTargetAtTime(this.speech ? 0.16 : 0.68, now, 0.12)
         this.schedule()
         this.timer = setInterval(() => this.schedule(), 120)
       }
@@ -167,21 +174,26 @@ export class Sound {
     this.last.set(name, t)
     // Keep the pitched information and all warnings. Replace part of the
     // synthesized switch and squelch noise only when a take actually starts.
-    const layer = this.foley?.play(name, this.danger > .55 ? .65 : 1)
+    const radioClick = name === 'click' && t - this.last.get('radio') < .42
+    const quiet = this.speech && ['click', 'select', 'radio', 'clear', 'route'].includes(name)
+    const layer = this.foley?.play(name, quiet ? .32 : radioClick ? .42 : this.danger > .55 ? .65 : 1)
+    // Keep alert tones at full level. Only desk actions recede under dialogue.
+    const trim = quiet ? 0.42 : 1
+    const noise = (at, hz, gain, duration) => this.noise(at, hz, gain * trim, duration)
     const ping = (freq, amp, length, delay = 0, end = freq, wave = 'sine') =>
-      this.tone(t + delay, freq, amp, length, 0.006, wave, false, 0, end)
+      this.tone(t + delay, freq, amp * trim, length, 0.006, wave, false, 0, end)
     const chord = (notes, spacing, length) =>
       notes.forEach((note, i) => {
         this.tone(t + i * spacing, hz(note), 0.088 / (1 + i * 0.25), length, 0.017, this.tape)
       })
     switch (name) {
       case 'click':
-        this.noise(t, 2800, layer ? 0.075 : 0.17, 0.033)
+        noise(t, 2800, layer ? 0.075 : 0.17, 0.033)
         ping(370, 0.095, 0.068, 0, 140, 'triangle')
-        this.noise(t + 0.042, 1250, 0.1, 0.045)
+        noise(t + 0.042, 1250, 0.1, 0.045)
         break
       case 'select':
-        this.noise(t, 1950, layer ? 0.055 : 0.11, 0.035)
+        noise(t, 1950, layer ? 0.055 : 0.11, 0.035)
         ping(880, 0.058, 0.18, 0, 900)
         break
       case 'route':
@@ -195,16 +207,17 @@ export class Sound {
         chord([50, 62, 69, 76], 0.09, 1.5)
         break
       case 'warning':
-        ping(554, 0.088, 0.26, 0, 493, 'triangle')
-        ping(554, 0.075, 0.25, 0.22, 493, 'triangle')
+        ping(1270, 0.052, 0.073, 0, 990, 'triangle')
+        ping(780, 0.1, 0.17, 0.025, 750, 'triangle')
+        ping(780, 0.085, 0.16, 0.203, 750, 'triangle')
         break
       case 'lost':
         ping(196, 0.11, 1.25, 0, 65, this.tape)
-        this.noise(t + 0.17, 900, 0.14, 0.4)
+        noise(t + 0.17, 900, 0.14, 0.4)
         break
       case 'radio':
-        this.noise(t, 1950, layer ? 0.065 : 0.15, 0.175)
-        this.noise(t + 0.047, 860, layer ? 0.07 : 0.12, 0.26)
+        noise(t, 1950, layer ? 0.065 : 0.15, 0.175)
+        noise(t + 0.047, 860, layer ? 0.07 : 0.12, 0.26)
         ping(1190, 0.025, 0.1, 0.025, 880)
         break
       case 'spawn':
@@ -212,7 +225,7 @@ export class Sound {
         ping(659, 0.028, 0.49, 0.21)
         break
       case 'start':
-        this.noise(t, 850, 0.17, 0.32)
+        noise(t, 850, 0.17, 0.32)
         ping(55, 0.11, 1.2, 0, 146, this.tape)
         chord([57, 62, 64], 0.14, 1.4)
         break
@@ -221,7 +234,7 @@ export class Sound {
         break
       case 'fail':
         chord([50, 53, 52, 45, 38], 0.24, 2.8)
-        this.noise(t + 0.95, 1000, 0.12, 0.35)
+        noise(t + 0.95, 1000, 0.12, 0.35)
         break
       case 'focus':
         ping(440, 0.07, 0.72, 0, 110)
