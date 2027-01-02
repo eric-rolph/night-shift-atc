@@ -4,7 +4,9 @@ Run the night desk at Boston Center in this air traffic control game for your br
 
 **[Play Night Shift ATC](https://eric-rolph.github.io/night-shift-atc/)** · [Play Storm Rescue](https://eric-rolph.github.io/night-shift-atc/rescue.html), the original rescue game
 
-[![Cover illustration of an air traffic controller watching a passenger plane through the rain](docs/art/night.webp)](https://eric-rolph.github.io/night-shift-atc/)
+| Title art | Live Boston Center radar scope |
+| --- | --- |
+| [![Cover illustration of an air traffic controller watching a passenger plane through the rain](docs/art/night.webp)](https://eric-rolph.github.io/night-shift-atc/) | [![Night Shift ATC radar scope showing Ocean 17 arriving at Boston with flight strip, runway board, and radio log](docs/radar-scope.jpg)](https://eric-rolph.github.io/night-shift-atc/) |
 
 December 1963. A DC-6 is carrying the last holiday travelers home. The trains stopped at noon. By New Year's Eve you'll have to fit departures between arrivals while a plow crosses the runway and a storm drifts over the Gulf of Maine.
 
